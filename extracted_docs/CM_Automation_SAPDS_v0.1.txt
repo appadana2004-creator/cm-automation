@@ -1,0 +1,86 @@
+
+## [Heading 1] CM Automation
+Software Architecture & Product Design Specification (SAPDS)
+
+Version: 0.1 (Baseline Draft)
+Purpose: Initial reference architecture for the CM Automation platform.
+
+
+## [Heading 2] 1. Vision
+
+CM Automation is a web-based, mobile-first construction management platform for contractor, consultant, employer and EPC organizations. The platform is built entirely on open-source technologies and follows a Core Platform + Plugin architecture.
+
+## [Heading 2] 2. Architectural Principles
+
+Web application with PWA support
+Mobile-first responsive UI
+100% open-source technology stack
+Modular Monolith architecture with future migration path to microservices
+Core Platform + Plugin model
+Multi-Organization and Multi-Project
+Role-based and scope-based security
+Workflow-driven processes
+Event logging and audit trail
+AI-ready architecture
+
+## [Heading 2] 3. Core Modules
+
+Authentication & Authorization
+Organizations
+Departments
+Projects
+Tasks
+Documents
+Correspondence
+Workflow
+Notifications
+Reporting
+KPI Engine
+Search Engine
+
+## [Heading 2] 4. Organization Types
+
+Contractor
+Consultant
+Employer
+EPC
+Subcontractor
+Custom
+
+## [Heading 2] 5. Task Management
+
+Tasks may have multiple members. Each member has a participation role (Owner, Contributor, Reviewer, Approver, Observer), workload percentage, progress and KPI contribution.
+
+## [Heading 2] 6. Productivity & KPI
+
+KPIs include assigned tasks, completed tasks, overdue tasks, backlog, on-time completion rate, average completion time, productivity score, team and project performance.
+
+## [Heading 2] 7. Security & Reporting
+
+Reports are filtered by organization, project, department, role and permission scope. Executives, middle managers and experts receive different dashboards and levels of detail.
+
+## [Heading 2] 8. Default Project Roles
+
+Project Manager
+Site Manager
+Technical Office Engineer
+Construction Engineer
+Electrical Engineer
+Mechanical Engineer
+Custom Roles
+
+## [Heading 2] 9. Technology Stack
+
+Frontend: Next.js, React, TypeScript, Tailwind CSS
+Backend: ASP.NET Core
+Database: PostgreSQL
+Storage: MinIO
+Search: OpenSearch
+Authentication: Keycloak
+Deployment: Docker + Nginx + Ubuntu
+
+## [Heading 2] 10. Roadmap
+
+Phase 1: UI/UX, Core Platform, Projects, Tasks, Documents, Correspondence.
+Phase 2: Contracts, Meetings, Risks, Changes.
+Phase 3: Claims, AI, OCR, Analytics.
