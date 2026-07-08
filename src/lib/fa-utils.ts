@@ -102,6 +102,26 @@ export const faLabels = {
   bank_guarantee: "ضمانت بانکی",
   check: "چک",
   none: "بدون تضمین",
+  // Procurement statuses
+  submitted: "ارسال شده",
+  under_review: "در حال بررسی",
+  in_order: "در حال سفارش",
+  partial_received: "دریافت جزئی",
+  received: "دریافت کامل",
+  cancelled: "لغو شده",
+  // Item categories
+  material: "مصالح",
+  equipment: "تجهیزات",
+  tool: "ابزار",
+  consumable: "مصرفی",
+  spare_part: "قطعه یدکی",
+  // Workflow step types
+  technical_review: "بازبینی فنی",
+  manager_approval: "تأیید مدیر",
+  financial_review: "بازبینی مالی",
+  order: "صدور سفارش",
+  delivery: "تحویل",
+  close: "خاتمه",
 } as const;
 
 /** Get initials from Persian full name */
@@ -149,4 +169,11 @@ export const statusColors: Record<string, string> = {
   suspended: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
   terminated: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
   expired: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+  // Procurement statuses
+  submitted: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300",
+  under_review: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+  in_order: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
+  partial_received: "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300",
+  received: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
+  cancelled: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
 };

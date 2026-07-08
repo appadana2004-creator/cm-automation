@@ -1,10 +1,12 @@
 // dashboard-view.tsx — Role-based dashboard with KPIs and charts
 "use client";
+import { useState } from "react";
 import { useNav } from "@/lib/nav-context";
 import { PageHeader } from "../page-header";
 import { KPICard } from "../kpi-card";
 import { UserAvatar } from "../user-avatar";
 import { StatusBadge } from "../status-badge";
+import { EntityFormModal, type FormField } from "../entity-form-modal";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -52,8 +54,63 @@ import {
   Legend,
 } from "recharts";
 
+const taskFormFields: FormField[] = [
+  { name: "title", label: "عنوان وظیفه", type: "text", placeholder: "مثال: بازبینی نقشه‌های فاز ۲", required: true, colSpan: 2 },
+  {
+    name: "project",
+    label: "پروژه",
+    type: "select",
+    required: true,
+    options: [
+      { value: "p-1001", label: "برج مسکونی آرین" },
+      { value: "p-1002", label: "مجتمع تجاری-اداری پاسارگاد" },
+      { value: "p-1003", label: "بیمارستان تخصصی شفا" },
+      { value: "p-1004", label: "ویلاهای لوکس هشتگرد" },
+    ],
+  },
+  {
+    name: "priority",
+    label: "اولویت",
+    type: "select",
+    required: true,
+    defaultValue: "medium",
+    options: [
+      { value: "low", label: "کم" },
+      { value: "medium", label: "متوسط" },
+      { value: "high", label: "بالا" },
+      { value: "critical", label: "بحرانی" },
+    ],
+  },
+  { name: "dueDate", label: "تاریخ سررسید", type: "date", placeholder: "1403/12/01", required: true },
+  {
+    name: "assignee",
+    label: "مسئول",
+    type: "select",
+    options: [
+      { value: "u-002", label: "مهندس مریم احمدی" },
+      { value: "u-003", label: "مهندس علی محمودی" },
+      { value: "u-004", label: "مهندس زهرا حسینی" },
+      { value: "u-005", label: "مهندس حسین رضایی" },
+      { value: "u-006", label: "امیر صادقی" },
+    ],
+  },
+  { name: "description", label: "شرح وظیفه", type: "textarea", placeholder: "توضیحات کامل وظیفه...", colSpan: 2 },
+];
+
+const projectFormFields: FormField[] = [
+  { name: "name", label: "نام پروژه", type: "text", placeholder: "مثال: برج مسکونی آرین", required: true, colSpan: 2 },
+  { name: "code", label: "کد پروژه", type: "text", placeholder: "PA-1403-01", required: true },
+  { name: "client", label: "کارفرما", type: "text", placeholder: "نام کارفرما", required: true },
+  { name: "startDate", label: "تاریخ شروع", type: "date", placeholder: "1403/01/01", required: true },
+  { name: "endDate", label: "تاریخ پایان", type: "date", placeholder: "1405/01/01", required: true },
+  { name: "location", label: "محل پروژه", type: "text", placeholder: "آدرس پروژه", colSpan: 2 },
+  { name: "description", label: "شرح پروژه", type: "textarea", placeholder: "توضیحات پروژه...", colSpan: 2 },
+];
+
 export function DashboardView() {
   const { navigate } = useNav();
+  const [taskModalOpen, setTaskModalOpen] = useState(false);
+  const [projectModalOpen, setProjectModalOpen] = useState(false);
 
   // KPI calculations
   const activeProjects = projects.filter((p) => p.status === "active").length;
@@ -73,16 +130,44 @@ export function DashboardView() {
         icon={TrendingUp}
         actions={
           <>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => setProjectModalOpen(true)}>
               <Plus className="size-4" />
               <span className="hidden sm:inline">پروژه جدید</span>
             </Button>
-            <Button size="sm" onClick={() => navigate("tasks")}>
+            <Button size="sm" onClick={() => setTaskModalOpen(true)}>
               <Plus className="size-4" />
               <span className="hidden sm:inline">وظیفه جدید</span>
             </Button>
           </>
         }
+      />
+
+      <EntityFormModal
+        open={taskModalOpen}
+        onOpenChange={setTaskModalOpen}
+        title="ایجاد وظیفه جدید"
+        description="فرم زیر را برای ایجاد وظیفه جدید تکمیل کنید"
+        icon={<ListTodo className="size-5 text-primary" />}
+        fields={taskFormFields}
+        submitLabel="ایجاد وظیفه"
+        size="lg"
+        onSubmit={async (data) => {
+          console.log("New task:", data);
+        }}
+      />
+
+      <EntityFormModal
+        open={projectModalOpen}
+        onOpenChange={setProjectModalOpen}
+        title="ایجاد پروژه جدید"
+        description="فرم زیر را برای ایجاد پروژه جدید تکمیل کنید"
+        icon={<FolderKanban className="size-5 text-primary" />}
+        fields={projectFormFields}
+        submitLabel="ایجاد پروژه"
+        size="lg"
+        onSubmit={async (data) => {
+          console.log("New project:", data);
+        }}
       />
 
       {/* KPI Cards */}

@@ -14,6 +14,10 @@ import { CorrespondenceView } from "./views/correspondence-view";
 import { ContractsView } from "./views/contracts-view";
 import { ContractDetailsView } from "./views/contract-details-view";
 import { ContractNewView } from "./views/contract-new-view";
+import { ProcurementView } from "./views/procurement-view";
+import { ProcurementDetailsView } from "./views/procurement-details-view";
+import { ProcurementNewView } from "./views/procurement-new-view";
+import { VendorsView } from "./views/vendors-view";
 import { ReportsView } from "./views/reports-view";
 import { ProfileView } from "./views/profile-view";
 import { UsersView } from "./views/users-view";
@@ -66,6 +70,10 @@ export function AppShell() {
             {view === "contracts" && <ContractsView />}
             {view === "contract-details" && <ContractDetailsView />}
             {view === "contract-new" && <ContractNewView />}
+            {view === "procurement" && <ProcurementView />}
+            {view === "procurement-details" && <ProcurementDetailsView />}
+            {view === "procurement-new" && <ProcurementNewView />}
+            {view === "vendors" && <VendorsView />}
             {view === "reports" && <ReportsView />}
             {view === "profile" && <ProfileView />}
             {view === "users" && <UsersView />}

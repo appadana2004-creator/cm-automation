@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { PageHeader } from "../page-header";
 import { StatusBadge } from "../status-badge";
+import { EntityFormModal } from "../entity-form-modal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,6 +65,8 @@ export function DocumentsView() {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [selectedDoc, setSelectedDoc] = useState<DocumentFile | null>(null);
+  const [folderModalOpen, setFolderModalOpen] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
 
   const filtered = useMemo(() => {
     return documents.filter((d) => {
@@ -83,16 +86,97 @@ export function DocumentsView() {
         icon={FileText}
         actions={
           <>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => setFolderModalOpen(true)}>
               <Folder className="size-4" />
               پوشه جدید
             </Button>
-            <Button size="sm">
+            <Button size="sm" onClick={() => setUploadModalOpen(true)}>
               <Upload className="size-4" />
               بارگذاری سند
             </Button>
           </>
         }
+      />
+
+      <EntityFormModal
+        open={folderModalOpen}
+        onOpenChange={setFolderModalOpen}
+        title="ایجاد پوشه جدید"
+        description="یک پوشه جدید برای سازمان‌دهی اسناد ایجاد کنید"
+        icon={<Folder className="size-5 text-primary" />}
+        fields={[
+          { name: "name", label: "نام پوشه", type: "text", placeholder: "مثال: نقشه‌های فاز ۲", required: true, colSpan: 2 },
+          {
+            name: "project",
+            label: "پروژه",
+            type: "select",
+            options: [
+              { value: "p-1001", label: "برج مسکونی آرین" },
+              { value: "p-1002", label: "مجتمع تجاری-اداری پاسارگاد" },
+              { value: "p-1003", label: "بیمارستان تخصصی شفا" },
+              { value: "none", label: "مشترک" },
+            ],
+          },
+          {
+            name: "parent",
+            label: "پوشه والد",
+            type: "select",
+            options: [
+              { value: "root", label: "ریشه" },
+              { value: "drawings", label: "نقشه‌ها" },
+              { value: "contracts", label: "قراردادها" },
+              { value: "reports", label: "گزارش‌ها" },
+            ],
+          },
+        ]}
+        submitLabel="ایجاد پوشه"
+        onSubmit={async (data) => {
+          console.log("New folder:", data);
+        }}
+      />
+
+      <EntityFormModal
+        open={uploadModalOpen}
+        onOpenChange={setUploadModalOpen}
+        title="بارگذاری سند جدید"
+        description="سند جدید را در سامانه بارگذاری کنید"
+        icon={<Upload className="size-5 text-primary" />}
+        fields={[
+          { name: "name", label: "نام سند", type: "text", placeholder: "مثال: نقشه‌های فاز ۲ اسکلت.pdf", required: true, colSpan: 2 },
+          {
+            name: "category",
+            label: "دسته‌بندی",
+            type: "select",
+            required: true,
+            options: [
+              { value: "drawing", label: "نقشه" },
+              { value: "specification", label: "مشخصه فنی" },
+              { value: "contract", label: "قرارداد" },
+              { value: "report", label: "گزارش" },
+              { value: "permit", label: "مجوز" },
+              { value: "invoice", label: "فاکتور" },
+              { value: "other", label: "سایر" },
+            ],
+          },
+          {
+            name: "project",
+            label: "پروژه",
+            type: "select",
+            required: true,
+            options: [
+              { value: "p-1001", label: "برج مسکونی آرین" },
+              { value: "p-1002", label: "مجتمع تجاری-اداری پاسارگاد" },
+              { value: "p-1003", label: "بیمارستان تخصصی شفا" },
+              { value: "p-1004", label: "ویلاهای لوکس هشتگرد" },
+            ],
+          },
+          { name: "description", label: "توضیحات", type: "textarea", placeholder: "توضیحات سند...", colSpan: 2 },
+        ]}
+        submitLabel="بارگذاری سند"
+        size="lg"
+        onSubmit={async (data) => {
+          console.log("New document:", data);
+        }}
       />
 
       {/* Stats */}

@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { useNav } from "@/lib/nav-context";
 import { PageHeader } from "../page-header";
 import { StatusBadge } from "../status-badge";
+import { EntityFormModal, type FormField } from "../entity-form-modal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,49 @@ export function CorrespondenceView() {
   const [tab, setTab] = useState<"all" | "inbound" | "outbound">("all");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Correspondence | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const letterFormFields: FormField[] = [
+    { name: "subject", label: "موضوع نامه", type: "text", placeholder: "مثال: درخواست تأیید نقشه‌ها", required: true, colSpan: 2 },
+    {
+      name: "direction",
+      label: "نوع نامه",
+      type: "select",
+      required: true,
+      defaultValue: "outbound",
+      options: [
+        { value: "outbound", label: "صادره (ارسالی)" },
+        { value: "inbound", label: "وارده (دریافتی)" },
+      ],
+    },
+    {
+      name: "project",
+      label: "پروژه مربوطه",
+      type: "select",
+      options: [
+        { value: "p-1001", label: "برج مسکونی آرین" },
+        { value: "p-1002", label: "مجتمع تجاری-اداری پاسارگاد" },
+        { value: "p-1003", label: "بیمارستان تخصصی شفا" },
+        { value: "none", label: "بدون پروژه" },
+      ],
+    },
+    { name: "from", label: "فرستنده", type: "text", placeholder: "نام فرستنده", required: true },
+    { name: "to", label: "گیرنده", type: "text", placeholder: "نام گیرنده", required: true },
+    { name: "date", label: "تاریخ", type: "date", placeholder: "1403/10/01", required: true },
+    {
+      name: "priority",
+      label: "اولویت",
+      type: "select",
+      defaultValue: "medium",
+      options: [
+        { value: "low", label: "کم" },
+        { value: "medium", label: "متوسط" },
+        { value: "high", label: "بالا" },
+        { value: "critical", label: "بحرانی" },
+      ],
+    },
+    { name: "body", label: "متن نامه", type: "textarea", placeholder: "متن کامل نامه...", colSpan: 2 },
+  ];
 
   const filtered = useMemo(() => {
     return correspondences.filter((c) => {
@@ -55,11 +99,25 @@ export function CorrespondenceView() {
         subtitle={`${faNum(correspondences.length)} نامه • مدیریت مکاتبات وارده و صادره`}
         icon={Mail}
         actions={
-          <Button size="sm">
+          <Button size="sm" onClick={() => setModalOpen(true)}>
             <Plus className="size-4" />
             نامه جدید
           </Button>
         }
+      />
+
+      <EntityFormModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title="ایجاد نامه جدید"
+        description="فرم زیر را برای ثبت نامه جدید تکمیل کنید"
+        icon={<Mail className="size-5 text-primary" />}
+        fields={letterFormFields}
+        submitLabel="ثبت نامه"
+        size="lg"
+        onSubmit={async (data) => {
+          console.log("New letter:", data);
+        }}
       />
 
       {/* Stats */}

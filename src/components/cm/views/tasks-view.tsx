@@ -5,6 +5,7 @@ import { useNav } from "@/lib/nav-context";
 import { PageHeader } from "../page-header";
 import { StatusBadge, PriorityBadge } from "../status-badge";
 import { UserAvatar, AvatarGroup } from "../user-avatar";
+import { EntityFormModal, type FormField } from "../entity-form-modal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +49,50 @@ export function TasksView() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [projectFilter, setProjectFilter] = useState<string>("all");
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const taskFormFields: FormField[] = [
+    { name: "title", label: "عنوان وظیفه", type: "text", placeholder: "مثال: بازبینی نقشه‌های فاز ۲", required: true, colSpan: 2 },
+    {
+      name: "project",
+      label: "پروژه",
+      type: "select",
+      required: true,
+      options: [
+        { value: "p-1001", label: "برج مسکونی آرین" },
+        { value: "p-1002", label: "مجتمع تجاری-اداری پاسارگاد" },
+        { value: "p-1003", label: "بیمارستان تخصصی شفا" },
+        { value: "p-1004", label: "ویلاهای لوکس هشتگرد" },
+      ],
+    },
+    {
+      name: "priority",
+      label: "اولویت",
+      type: "select",
+      required: true,
+      defaultValue: "medium",
+      options: [
+        { value: "low", label: "کم" },
+        { value: "medium", label: "متوسط" },
+        { value: "high", label: "بالا" },
+        { value: "critical", label: "بحرانی" },
+      ],
+    },
+    { name: "dueDate", label: "تاریخ سررسید", type: "date", placeholder: "1403/12/01", required: true },
+    {
+      name: "assignee",
+      label: "مسئول",
+      type: "select",
+      options: [
+        { value: "u-002", label: "مهندس مریم احمدی" },
+        { value: "u-003", label: "مهندس علی محمودی" },
+        { value: "u-004", label: "مهندس زهرا حسینی" },
+        { value: "u-005", label: "مهندس حسین رضایی" },
+        { value: "u-006", label: "امیر صادقی" },
+      ],
+    },
+    { name: "description", label: "شرح وظیفه", type: "textarea", placeholder: "توضیحات کامل وظیفه...", colSpan: 2 },
+  ];
 
   const filtered = useMemo(() => {
     return tasks.filter((t) => {
@@ -66,11 +111,25 @@ export function TasksView() {
         subtitle={`${faNum(tasks.length)} وظیفه در سامانه`}
         icon={ListTodo}
         actions={
-          <Button size="sm">
+          <Button size="sm" onClick={() => setModalOpen(true)}>
             <Plus className="size-4" />
             وظیفه جدید
           </Button>
         }
+      />
+
+      <EntityFormModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title="ایجاد وظیفه جدید"
+        description="فرم زیر را برای ایجاد وظیفه جدید تکمیل کنید"
+        icon={<ListTodo className="size-5 text-primary" />}
+        fields={taskFormFields}
+        submitLabel="ایجاد وظیفه"
+        size="lg"
+        onSubmit={async (data) => {
+          console.log("New task:", data);
+        }}
       />
 
       {/* Filters */}

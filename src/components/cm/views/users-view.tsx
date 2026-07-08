@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { PageHeader } from "../page-header";
 import { UserAvatar } from "../user-avatar";
 import { StatusBadge } from "../status-badge";
+import { EntityFormModal } from "../entity-form-modal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,8 @@ const rolePermissions = [
 export function UsersView() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [userModalOpen, setUserModalOpen] = useState(false);
+  const [roleModalOpen, setRoleModalOpen] = useState(false);
 
   const filtered = useMemo(() => {
     return users.filter((u) => {
@@ -57,16 +60,88 @@ export function UsersView() {
         icon={UsersIcon}
         actions={
           <>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" onClick={() => setRoleModalOpen(true)}>
               <Shield className="size-4" />
               تعریف نقش
             </Button>
-            <Button size="sm">
+            <Button size="sm" onClick={() => setUserModalOpen(true)}>
               <Plus className="size-4" />
               کاربر جدید
             </Button>
           </>
         }
+      />
+
+      <EntityFormModal
+        open={userModalOpen}
+        onOpenChange={setUserModalOpen}
+        title="افزودن کاربر جدید"
+        description="کاربر جدید را به سامانه اضافه کنید"
+        icon={<UsersIcon className="size-5 text-primary" />}
+        fields={[
+          { name: "name", label: "نام و نام خانوادگی", type: "text", placeholder: "مثال: مهندس علی رضایی", required: true, colSpan: 2 },
+          { name: "email", label: "ایمیل", type: "text", placeholder: "user@example.com", required: true, colSpan: 2 },
+          { name: "phone", label: "شماره موبایل", type: "text", placeholder: "09123456789", required: true },
+          {
+            name: "role",
+            label: "نقش",
+            type: "select",
+            required: true,
+            options: [
+              { value: "project_manager", label: "مدیر پروژه" },
+              { value: "site_manager", label: "سرپرست کارگاه" },
+              { value: "technical_office", label: "کارشناس دفتر فنی" },
+              { value: "execution_engineer", label: "کارشناس اجرا" },
+              { value: "electrical_engineer", label: "کارشناس برق" },
+              { value: "mechanical_engineer", label: "کارشناس مکانیک" },
+            ],
+          },
+          { name: "department", label: "دپارتمان", type: "text", placeholder: "مثال: دفتر فنی" },
+          {
+            name: "status",
+            label: "وضعیت",
+            type: "select",
+            defaultValue: "invited",
+            options: [
+              { value: "active", label: "فعال" },
+              { value: "invited", label: "دعوت‌شده" },
+              { value: "inactive", label: "غیرفعال" },
+            ],
+          },
+        ]}
+        submitLabel="افزودن کاربر"
+        size="lg"
+        onSubmit={async (data) => {
+          console.log("New user:", data);
+        }}
+      />
+
+      <EntityFormModal
+        open={roleModalOpen}
+        onOpenChange={setRoleModalOpen}
+        title="تعریف نقش جدید"
+        description="نقش جدید با دسترسی‌های مشخص تعریف کنید"
+        icon={<Shield className="size-5 text-primary" />}
+        fields={[
+          { name: "name", label: "نام نقش", type: "text", placeholder: "مثال: ناظر کیفیت", required: true, colSpan: 2 },
+          { name: "description", label: "توضیحات", type: "textarea", placeholder: "شرح وظایف نقش...", colSpan: 2 },
+          {
+            name: "permissions",
+            label: "سطح دسترسی",
+            type: "select",
+            required: true,
+            options: [
+              { value: "full", label: "کامل (مدیر سیستم)" },
+              { value: "project", label: "سطح پروژه" },
+              { value: "department", label: "سطح دپارتمان" },
+              { value: "view", label: "فقط مشاهده" },
+            ],
+          },
+        ]}
+        submitLabel="تعریف نقش"
+        onSubmit={async (data) => {
+          console.log("New role:", data);
+        }}
       />
 
       {/* Stats */}

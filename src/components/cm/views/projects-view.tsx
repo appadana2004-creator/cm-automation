@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { useNav } from "@/lib/nav-context";
 import { PageHeader } from "../page-header";
 import { StatusBadge } from "../status-badge";
+import { EntityFormModal } from "../entity-form-modal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +40,7 @@ export function ProjectsView() {
   const [view, setView] = useState<"grid" | "table">("grid");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [modalOpen, setModalOpen] = useState(false);
 
   const filtered = useMemo(() => {
     return projects.filter((p) => {
@@ -59,11 +61,33 @@ export function ProjectsView() {
         subtitle={`مدیریت ${faNum(projects.length)} پروژه فعال و تکمیل‌شده`}
         icon={FolderKanban}
         actions={
-          <Button size="sm" onClick={() => toast.info("فرم ایجاد پروژه به‌زودی فعال خواهد شد")}>
+          <Button size="sm" onClick={() => setModalOpen(true)}>
             <Plus className="size-4" />
             پروژه جدید
           </Button>
         }
+      />
+
+      <EntityFormModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title="ایجاد پروژه جدید"
+        description="فرم زیر را برای ایجاد پروژه جدید تکمیل کنید"
+        icon={<FolderKanban className="size-5 text-primary" />}
+        fields={[
+          { name: "name", label: "نام پروژه", type: "text", placeholder: "مثال: برج مسکونی آرین", required: true, colSpan: 2 },
+          { name: "code", label: "کد پروژه", type: "text", placeholder: "PA-1403-01", required: true },
+          { name: "client", label: "کارفرما", type: "text", placeholder: "نام کارفرما", required: true },
+          { name: "startDate", label: "تاریخ شروع", type: "date", placeholder: "1403/01/01", required: true },
+          { name: "endDate", label: "تاریخ پایان", type: "date", placeholder: "1405/01/01", required: true },
+          { name: "location", label: "محل پروژه", type: "text", placeholder: "آدرس پروژه", colSpan: 2 },
+          { name: "description", label: "شرح پروژه", type: "textarea", placeholder: "توضیحات پروژه...", colSpan: 2 },
+        ]}
+        submitLabel="ایجاد پروژه"
+        size="lg"
+        onSubmit={async (data) => {
+          console.log("New project:", data);
+        }}
       />
 
       {/* Filters */}

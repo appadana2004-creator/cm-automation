@@ -180,3 +180,112 @@
     background-size: 24px 24px;
   }
 }
+
+/* ============================================
+   RTL Fixes for shadcn/ui components
+   ============================================ */
+@layer components {
+  /* Select component - flip check icon position and padding */
+  [dir="rtl"] [data-slot="select-item"] {
+    padding-right: 0.5rem;
+    padding-left: 2rem;
+  }
+  [dir="rtl"] [data-slot="select-item"] > span:first-child {
+    right: auto;
+    left: 0.5rem;
+  }
+  /* Select trigger - chevron should be on the left in RTL */
+  [dir="rtl"] [data-slot="select-trigger"] [data-slot="select-icon"],
+  [dir="rtl"] [data-slot="select-trigger"] > svg:last-child {
+    margin-right: auto;
+    margin-left: 0;
+  }
+
+  /* Dropdown menu - items should be right-aligned with proper RTL */
+  [dir="rtl"] [data-slot="dropdown-menu-item"] {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  [dir="rtl"] [data-slot="dropdown-menu-item"] > svg:first-child {
+    margin-right: 0;
+    margin-left: 0.5rem;
+  }
+
+  /* Tabs - fix orientation for RTL */
+  [dir="rtl"] [role="tablist"] {
+    direction: rtl;
+  }
+
+  /* Dialog/Modal - ensure proper RTL */
+  [dir="rtl"] [data-slot="dialog-content"] {
+    text-align: right;
+  }
+  [dir="rtl"] [data-slot="dialog-close"] {
+    left: 1rem;
+    right: auto;
+  }
+
+  /* Popover content - RTL alignment */
+  [dir="rtl"] [data-slot="popover-content"] {
+    text-align: right;
+  }
+
+  /* Calendar - fix weekday and day cell ordering */
+  [dir="rtl"] [data-slot="calendar"] {
+    direction: rtl;
+  }
+
+  /* Combobox/Command - RTL */
+  [dir="rtl"] [data-slot="command-item"] {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+
+  /* Input with leading icon - in RTL, icon should be on right (handled by pr-9) */
+  /* Already handled in components */
+
+  /* Tooltip - RTL text alignment */
+  [dir="rtl"] [data-slot="tooltip-content"] {
+    text-align: right;
+    direction: rtl;
+  }
+
+  /* Sidebar menu items - ensure RTL */
+  [dir="rtl"] [data-sidebar="menu-button"] {
+    text-align: right;
+  }
+
+  /* Table - RTL */
+  [dir="rtl"] table {
+    direction: rtl;
+  }
+  [dir="rtl"] th {
+    text-align: right;
+  }
+  [dir="rtl"] td {
+    text-align: right;
+  }
+
+  /* Number inputs - keep LTR for digits but align right */
+  [dir="rtl"] input[type="number"] {
+    direction: ltr;
+    text-align: right;
+  }
+
+  /* Form labels - RTL */
+  [dir="rtl"] label {
+    text-align: right;
+  }
+
+  /* Fix for any remaining left-aligned flex containers in RTL */
+  [dir="rtl"] [class*="justify-between"] {
+    flex-direction: row;
+  }
+
+  /* Sonner toast - RTL */
+  [dir="rtl"] [data-sonner-toast] {
+    direction: rtl;
+    text-align: right;
+  }
+}
+
