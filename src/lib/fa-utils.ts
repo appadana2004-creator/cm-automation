@@ -89,6 +89,19 @@ export const faLabels = {
   // Direction
   inbound: "وارده",
   outbound: "صادره",
+  // Contract status (extended)
+  suspended: "معلق",
+  terminated: "فسخ شده",
+  expired: "منقضی",
+  // Contract categories
+  execution: "اجرایی",
+  supply: "تأمین",
+  service: "خدماتی",
+  // Guarantee types
+  safteh: "سفته",
+  bank_guarantee: "ضمانت بانکی",
+  check: "چک",
+  none: "بدون تضمین",
 } as const;
 
 /** Get initials from Persian full name */
@@ -130,4 +143,10 @@ export const statusColors: Record<string, string> = {
   // Document status
   approved: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
   rejected: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  // Contract status (extended)
+  // draft, in_review, approved, active, suspended, terminated, completed, expired
+  // (draft, in_review, approved, completed already covered above)
+  suspended: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
+  terminated: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  expired: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
 };

@@ -11,6 +11,9 @@ import { TasksView } from "./views/tasks-view";
 import { TaskDetailsView } from "./views/task-details-view";
 import { DocumentsView } from "./views/documents-view";
 import { CorrespondenceView } from "./views/correspondence-view";
+import { ContractsView } from "./views/contracts-view";
+import { ContractDetailsView } from "./views/contract-details-view";
+import { ContractNewView } from "./views/contract-new-view";
 import { ReportsView } from "./views/reports-view";
 import { ProfileView } from "./views/profile-view";
 import { UsersView } from "./views/users-view";
@@ -60,6 +63,9 @@ export function AppShell() {
             {view === "task-details" && <TaskDetailsView />}
             {view === "documents" && <DocumentsView />}
             {view === "correspondence" && <CorrespondenceView />}
+            {view === "contracts" && <ContractsView />}
+            {view === "contract-details" && <ContractDetailsView />}
+            {view === "contract-new" && <ContractNewView />}
             {view === "reports" && <ReportsView />}
             {view === "profile" && <ProfileView />}
             {view === "users" && <UsersView />}
