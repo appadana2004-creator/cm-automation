@@ -62,10 +62,34 @@ export interface PriceItem {
   code: string;          // کد ردیف
   description: string;   // شرح
   unit: string;          // واحد (دستگاه، مترمربع، عدد، ...)
-  quantity: number;      // مقدار
+  quantity: number;      // مقدار (می‌تواند اعشاری باشد)
   unitPrice: number;     // بهای واحد (ریال)
   totalPrice: number;    // مبلغ کل (ریال) — محاسبه خودکار
 }
+
+/** Default unit options for pricing items */
+export const DEFAULT_UNITS: string[] = [
+  "دستگاه",
+  "عدد",
+  "مترمربع",
+  "مترطول",
+  "مترمکعب",
+  "مترخطی",
+  "کیلوگرم",
+  "تن",
+  "لیتر",
+  "خودرو",
+  "خودکاره",
+  "ساعت",
+  "روز",
+  "ماه",
+  "متری",
+  "جعبه",
+  "بشکه",
+  "رول",
+  "شاخه",
+  "قطعه",
+];
 
 /** Payment milestone (مرحله پرداخت) */
 export interface PaymentMilestone {

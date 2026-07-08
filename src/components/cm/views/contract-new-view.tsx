@@ -1,9 +1,11 @@
 // contract-new-view.tsx — Parametric contract creation wizard
 "use client";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNav } from "@/lib/nav-context";
 import { PageHeader } from "../page-header";
 import { getContractIcon, getContractColor, ContractIcon } from "../contract-icon";
+import { ValidatedInput, validateNationalId, validateCompanyNationalId, validatePhone, validateIban } from "../validated-input";
+import { JalaliDatePicker } from "../jalali-date-picker";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,8 +40,9 @@ import {
   X,
 } from "lucide-react";
 import { contractTemplates, contractTypeLabels, contractCategoryLabels, paymentMethodLabels, guaranteeTypeLabels, obligationCategoryLabels } from "@/lib/contract-templates";
-import type { Contract, ContractType, PriceItem, PaymentMilestone, Obligation } from "@/lib/contract-types";
+import { DEFAULT_UNITS, type Contract, type ContractType, type PriceItem, type PaymentMilestone, type Obligation } from "@/lib/contract-types";
 import { faNum, faCurrency } from "@/lib/fa-utils";
+import { addMonthsToJalali, toPersianDigits } from "@/lib/jalali-utils";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -262,8 +265,8 @@ function createInitialDraft(type: ContractType): DraftContract {
     contractorIban: "",
     durationMonths: t.recommendedDurationMonths,
     durationDays: 0,
-    startDate: "",
-    endDate: "",
+    startDate: "", // Will be set via date picker
+    endDate: "",   // Will auto-calculate from start date + duration
     totalAmount: 0,
     totalAmountWords: "",
     prepaymentPercent: t.defaultPrepaymentPercent,
@@ -465,15 +468,13 @@ function Step3Parties({ draft, update }: { draft: DraftContract; update: (u: Par
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <Label className="text-xs">{draft.employerType === "company" ? "شناسه ملی" : "کدملی"}</Label>
-              <Input
-                value={draft.employerNationalId}
-                onChange={(e) => update({ employerNationalId: e.target.value })}
-                className="mt-1 font-mono"
-                dir="ltr"
-              />
-            </div>
+            <ValidatedInput
+              type={draft.employerType === "company" ? "companyNationalId" : "nationalId"}
+              value={draft.employerNationalId}
+              onChange={(v) => update({ employerNationalId: v })}
+              label={draft.employerType === "company" ? "شناسه ملی" : "کدملی"}
+              required
+            />
           </div>
           <div>
             <Label className="text-xs">نماینده</Label>
@@ -528,35 +529,28 @@ function Step3Parties({ draft, update }: { draft: DraftContract; update: (u: Par
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <Label className="text-xs">{draft.contractorType === "company" ? "شناسه ملی" : "کدملی"}</Label>
-              <Input
-                value={draft.contractorNationalId}
-                onChange={(e) => update({ contractorNationalId: e.target.value })}
-                className="mt-1 font-mono"
-                dir="ltr"
-              />
-            </div>
+            <ValidatedInput
+              type={draft.contractorType === "company" ? "companyNationalId" : "nationalId"}
+              value={draft.contractorNationalId}
+              onChange={(v) => update({ contractorNationalId: v })}
+              label={draft.contractorType === "company" ? "شناسه ملی" : "کدملی"}
+              required
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label className="text-xs">تلفن</Label>
-              <Input
-                value={draft.contractorPhone}
-                onChange={(e) => update({ contractorPhone: e.target.value })}
-                className="mt-1 font-mono"
-                dir="ltr"
-              />
-            </div>
-            <div>
-              <Label className="text-xs">شماره شبا</Label>
-              <Input
-                value={draft.contractorIban}
-                onChange={(e) => update({ contractorIban: e.target.value })}
-                className="mt-1 font-mono text-xs"
-                dir="ltr"
-              />
-            </div>
+            <ValidatedInput
+              type="phone"
+              value={draft.contractorPhone}
+              onChange={(v) => update({ contractorPhone: v })}
+              label="تلفن همراه"
+              required
+            />
+            <ValidatedInput
+              type="iban"
+              value={draft.contractorIban}
+              onChange={(v) => update({ contractorIban: v })}
+              label="شماره شبا"
+            />
           </div>
           <div>
             <Label className="text-xs">نشانی</Label>
@@ -574,6 +568,28 @@ function Step3Parties({ draft, update }: { draft: DraftContract; update: (u: Par
 
 // ===== Step 4: Duration =====
 function Step4Duration({ draft, update }: { draft: DraftContract; update: (u: Partial<DraftContract>) => void }) {
+  // Auto-calculate end date whenever start date or duration changes
+  useEffect(() => {
+    if (draft.startDate && draft.durationMonths > 0) {
+      const computed = addMonthsToJalali(draft.startDate, draft.durationMonths);
+      if (computed && computed !== draft.endDate) {
+        update({ endDate: computed });
+      }
+    } else if (!draft.startDate && draft.endDate) {
+      update({ endDate: "" });
+    }
+  }, [draft.startDate, draft.durationMonths]);
+
+  const handleStartDateChange = (date: string) => {
+    update({ startDate: date });
+    // End date will be auto-calculated by useEffect
+  };
+
+  const handleDurationChange = (months: number) => {
+    update({ durationMonths: months });
+    // End date will be auto-calculated by useEffect
+  };
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -588,8 +604,10 @@ function Step4Duration({ draft, update }: { draft: DraftContract; update: (u: Pa
             <Label className="text-xs">مدت قرارداد (ماه)</Label>
             <Input
               type="number"
+              min={1}
+              max={60}
               value={draft.durationMonths || ""}
-              onChange={(e) => update({ durationMonths: parseInt(e.target.value) || 0 })}
+              onChange={(e) => handleDurationChange(parseInt(e.target.value) || 0)}
               className="mt-1"
             />
             <p className="text-[11px] text-muted-foreground mt-1">
@@ -600,33 +618,65 @@ function Step4Duration({ draft, update }: { draft: DraftContract; update: (u: Pa
             <Label className="text-xs">یا مدت به روز (اختیاری)</Label>
             <Input
               type="number"
+              min={0}
+              max={1800}
               value={draft.durationDays || ""}
               onChange={(e) => update({ durationDays: parseInt(e.target.value) || 0 })}
               className="mt-1"
               placeholder="مثال: ۳۵"
             />
-          </div>
-          <div>
-            <Label className="text-xs">تاریخ شروع</Label>
-            <Input
-              value={draft.startDate}
-              onChange={(e) => update({ startDate: e.target.value })}
-              placeholder="1403/10/01"
-              className="mt-1 font-mono"
-              dir="ltr"
-            />
-          </div>
-          <div>
-            <Label className="text-xs">تاریخ پایان</Label>
-            <Input
-              value={draft.endDate}
-              onChange={(e) => update({ endDate: e.target.value })}
-              placeholder="1404/04/01"
-              className="mt-1 font-mono"
-              dir="ltr"
-            />
+            <p className="text-[11px] text-muted-foreground mt-1">
+              در صورت وارد کردن روز، این مقدار بر مدت ماه اولویت دارد
+            </p>
           </div>
         </div>
+
+        <Separator />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <Label className="text-xs flex items-center gap-1">
+              <Calendar className="size-3" />
+              تاریخ شروع
+              <span className="text-destructive">*</span>
+            </Label>
+            <div className="mt-1">
+              <JalaliDatePicker
+                value={draft.startDate}
+                onChange={handleStartDateChange}
+                placeholder="انتخاب از تقویم..."
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              تاریخ شروع از تقویم شمسی انتخاب می‌شود
+            </p>
+          </div>
+          <div>
+            <Label className="text-xs flex items-center gap-1">
+              <Calendar className="size-3" />
+              تاریخ پایان (محاسبه خودکار)
+            </Label>
+            <div className="mt-1">
+              <div className={cn(
+                "h-9 px-3 flex items-center rounded-md border font-mono text-sm",
+                draft.endDate
+                  ? "border-success/40 bg-success/5 text-success"
+                  : "border-input bg-muted/30 text-muted-foreground"
+              )}>
+                {draft.endDate
+                  ? toPersianDigits(draft.endDate)
+                  : "پس از انتخاب تاریخ شروع محاسبه می‌شود"}
+              </div>
+            </div>
+            <p className="text-[11px] text-success mt-1 flex items-center gap-1">
+              <Check className="size-3" />
+              {draft.durationMonths > 0 && draft.startDate
+                ? `${faNum(draft.durationMonths)} ماه به تاریخ شروع اضافه شد`
+                : "ابتدا مدت و تاریخ شروع را وارد کنید"}
+            </p>
+          </div>
+        </div>
+
         <div className="p-3 rounded-lg bg-info/5 text-xs text-info border border-info/20">
           <p>💡 تاریخ شروع معمولاً از زمان ابلاغ قرارداد محاسبه می‌شود. در صورت تأخیر در تحویل زمین یا مصالح، این مدت صورتجلسه شده و اضافه می‌شود.</p>
         </div>
@@ -951,26 +1001,37 @@ function Step7PriceItems({ draft, update }: { draft: DraftContract; update: (u: 
               {draft.priceItems.map((item) => (
                 <tr key={item.id} className="hover:bg-accent/20">
                   <td className="px-2 py-2 text-xs text-muted-foreground font-mono">{item.code}</td>
-                  <td className="px-2 py-2">
-                    <Input
+                  <td className="px-2 py-2 min-w-[200px]">
+                    <Textarea
                       value={item.description}
                       onChange={(e) => updateItem(item.id, { description: e.target.value })}
-                      className="h-8 text-xs"
-                      placeholder="شرح کار"
+                      className="h-auto min-h-[36px] py-1.5 text-xs resize-none"
+                      placeholder="شرح کامل کار (مثال: آرماتوربندی پایه و ستون)"
+                      rows={2}
                     />
                   </td>
                   <td className="px-2 py-2">
-                    <Input
+                    <Select
                       value={item.unit}
-                      onChange={(e) => updateItem(item.id, { unit: e.target.value })}
-                      className="h-8 text-xs w-20"
-                    />
+                      onValueChange={(v) => updateItem(item.id, { unit: v })}
+                    >
+                      <SelectTrigger className="h-8 text-xs w-28">
+                        <SelectValue placeholder="واحد" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DEFAULT_UNITS.map((u) => (
+                          <SelectItem key={u} value={u}>{u}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </td>
                   <td className="px-2 py-2">
                     <Input
                       type="number"
+                      min={0}
+                      step="any"
                       value={item.quantity || ""}
-                      onChange={(e) => updateItem(item.id, { quantity: parseInt(e.target.value) || 0 })}
+                      onChange={(e) => updateItem(item.id, { quantity: parseFloat(e.target.value) || 0 })}
                       className="h-8 text-xs w-20 font-mono"
                       dir="ltr"
                     />
@@ -978,6 +1039,8 @@ function Step7PriceItems({ draft, update }: { draft: DraftContract; update: (u: 
                   <td className="px-2 py-2">
                     <Input
                       type="number"
+                      min={0}
+                      step="any"
                       value={item.unitPrice || ""}
                       onChange={(e) => updateItem(item.id, { unitPrice: parseInt(e.target.value) || 0 })}
                       className="h-8 text-xs w-28 font-mono"

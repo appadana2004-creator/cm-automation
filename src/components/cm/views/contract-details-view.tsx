@@ -11,6 +11,14 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
+import {
   ArrowRight,
   Building2,
   User as UserIcon,
@@ -33,17 +41,61 @@ import {
   Percent,
   Scale,
   FileCheck,
+  Download,
+  ChevronDown,
+  Loader2,
 } from "lucide-react";
 import { mockContracts } from "@/lib/contract-mock-data";
 import { contractTemplates, contractTypeLabels, contractCategoryLabels, paymentMethodLabels, guaranteeTypeLabels, obligationCategoryLabels } from "@/lib/contract-templates";
 import { faNum, faCurrency, faLabels } from "@/lib/fa-utils";
 import { cn } from "@/lib/utils";
+import { exportContractToWord, exportContractToPdf, printContract } from "@/lib/contract-export";
+import { toast } from "sonner";
 
 export function ContractDetailsView() {
   const { contextId, navigate } = useNav();
   const [activeTab, setActiveTab] = useState("overview");
+  const [exporting, setExporting] = useState<"word" | "pdf" | "print" | null>(null);
   const contract = mockContracts.find((c) => c.id === contextId) ?? mockContracts[0];
   const template = contractTemplates[contract.type];
+
+  const handlePrint = async () => {
+    setExporting("print");
+    try {
+      printContract(contract);
+      toast.success("آماده چاپ", { description: "پنجره چاپ باز شد. می‌توانید به عنوان PDF ذخیره کنید." });
+    } catch (e) {
+      toast.error("خطا در چاپ", { description: "لطفاً دوباره تلاش کنید." });
+    } finally {
+      setTimeout(() => setExporting(null), 1500);
+    }
+  };
+
+  const handleWordExport = async () => {
+    setExporting("word");
+    try {
+      await exportContractToWord(contract);
+      toast.success("فایل Word آماده شد", { description: `قرارداد ${contract.number} به‌عنوان .docx دانلود شد.` });
+    } catch (e) {
+      console.error(e);
+      toast.error("خطا در ایجاد فایل Word", { description: "لطفاً دوباره تلاش کنید." });
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const handlePdfExport = async () => {
+    setExporting("pdf");
+    try {
+      await exportContractToPdf(contract);
+      toast.success("آماده ذخیره PDF", { description: "در پنجره چاپ، گزینه «ذخیره به‌عنوان PDF» را انتخاب کنید." });
+    } catch (e) {
+      console.error(e);
+      toast.error("خطا در ایجاد PDF", { description: "لطفاً دوباره تلاش کنید." });
+    } finally {
+      setTimeout(() => setExporting(null), 1500);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -61,17 +113,21 @@ export function ContractDetailsView() {
         icon={template.iconKey ? undefined : ScrollText}
         actions={
           <>
-            <Button variant="outline" size="sm" onClick={() => window.print()}>
-              <Printer className="size-4" />
+            <Button variant="outline" size="sm" onClick={handlePrint} disabled={exporting !== null}>
+              {exporting === "print" ? <Loader2 className="size-4 animate-spin" /> : <Printer className="size-4" />}
               چاپ
             </Button>
-            <Button variant="outline" size="sm">
-              <Copy className="size-4" />
-              کپی
+            <Button variant="outline" size="sm" onClick={handleWordExport} disabled={exporting !== null}>
+              {exporting === "word" ? <Loader2 className="size-4 animate-spin" /> : <FileText className="size-4" />}
+              <span className="hidden sm:inline">Word</span>
+            </Button>
+            <Button variant="outline" size="sm" onClick={handlePdfExport} disabled={exporting !== null}>
+              {exporting === "pdf" ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+              <span className="hidden sm:inline">PDF</span>
             </Button>
             <Button size="sm">
               <Edit className="size-4" />
-              ویرایش
+              <span className="hidden sm:inline">ویرایش</span>
             </Button>
           </>
         }
