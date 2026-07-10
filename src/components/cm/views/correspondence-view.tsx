@@ -5,8 +5,7 @@ import { useNav } from "@/lib/nav-context";
 import { PageHeader } from "../page-header";
 import { StatusBadge } from "../status-badge";
 import { EntityFormModal, type FormField } from "../entity-form-modal";
-import { CorrespondenceTimeline } from "../correspondence-timeline";
-import { UserAvatar } from "../user-avatar";
+import { CorrespondenceChainModal } from "../correspondence-chain-modal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,11 +25,10 @@ import {
   Reply,
   Forward,
   Eye,
-  User as UserIcon,
+  GitBranch,
 } from "lucide-react";
 import { correspondences } from "@/lib/mock-data";
 import { faNum, faLabels } from "@/lib/fa-utils";
-import { toPersianDigits } from "@/lib/jalali-utils";
 import { cn } from "@/lib/utils";
 import type { Correspondence } from "@/lib/types";
 
@@ -40,6 +38,7 @@ export function CorrespondenceView() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Correspondence | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [chainModalOpen, setChainModalOpen] = useState(false);
 
   const letterFormFields: FormField[] = [
     { name: "subject", label: "موضوع نامه", type: "text", placeholder: "مثال: درخواست تأیید نقشه‌ها", required: true, colSpan: 2 },
@@ -251,10 +250,10 @@ export function CorrespondenceView() {
           onClick={() => setSelected(null)}
         >
           <Card
-            className="w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col"
+            className="w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <CardContent className="flex flex-col h-full p-0">
+            <CardContent className="flex flex-col h-full">
               {/* Header */}
               <div className="flex items-start justify-between gap-3 p-5 border-b">
                 <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -266,104 +265,37 @@ export function CorrespondenceView() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-semibold text-sm">{selected.subject}</h3>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <p className="text-[11px] text-muted-foreground font-mono">{selected.number}</p>
-                      {selected.action && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                          {selected.action}
-                        </span>
-                      )}
-                    </div>
+                    <p className="text-[11px] text-muted-foreground font-mono mt-0.5">{selected.number}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <StatusBadge status={selected.direction} />
-                  <StatusBadge status={selected.status} />
-                  <Button variant="ghost" size="icon" onClick={() => setSelected(null)} className="size-7 shrink-0">
-                    ✕
-                  </Button>
-                </div>
+                <Button variant="ghost" size="icon" onClick={() => setSelected(null)} className="size-7 shrink-0">
+                  ✕
+                </Button>
               </div>
 
-              {/* Timeline (chain navigation) */}
-              <div className="p-5 border-b bg-muted/20">
-                <CorrespondenceTimeline
-                  correspondences={correspondences}
-                  currentId={selected.id}
-                  onSelect={(id) => {
-                    const next = correspondences.find((c) => c.id === id);
-                    if (next) setSelected(next);
-                  }}
-                />
-              </div>
-
-              {/* Metadata with sender/receiver person info */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 border-b">
-                {/* Sender */}
-                <div className="space-y-2">
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <ArrowUpRight className="size-3" />
-                    فرستنده
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <UserAvatar name={selected.senderName || selected.from} size="sm" />
-                    <div className="min-w-0">
-                      <p className="font-medium text-sm truncate">
-                        {selected.senderName || selected.from}
-                      </p>
-                      {selected.senderRole && (
-                        <p className="text-[11px] text-primary">{selected.senderRole}</p>
-                      )}
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-                    <Building className="size-3" />
-                    {selected.from}
-                  </p>
-                </div>
-
-                {/* Receiver */}
-                <div className="space-y-2">
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <ArrowDownLeft className="size-3" />
-                    گیرنده
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <UserAvatar name={selected.receiverName || selected.to} size="sm" />
-                    <div className="min-w-0">
-                      <p className="font-medium text-sm truncate">
-                        {selected.receiverName || selected.to}
-                      </p>
-                      {selected.receiverRole && (
-                        <p className="text-[11px] text-primary">{selected.receiverRole}</p>
-                      )}
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-                    <Building className="size-3" />
-                    {selected.to}
-                  </p>
-                </div>
-
-                {/* Date and category */}
+              {/* Metadata */}
+              <div className="grid grid-cols-2 gap-3 p-5 border-b text-sm">
                 <div>
-                  <p className="text-xs text-muted-foreground mb-0.5 flex items-center gap-1">
-                    <Calendar className="size-3" />
-                    تاریخ
+                  <p className="text-xs text-muted-foreground mb-0.5">{selected.direction === "inbound" ? "فرستنده" : "گیرنده"}</p>
+                  <p className="font-medium flex items-center gap-1.5">
+                    <Building className="size-3.5 text-muted-foreground" />
+                    {selected.direction === "inbound" ? selected.from : selected.to}
                   </p>
-                  <p className="font-medium text-sm">{toPersianDigits(selected.date)}</p>
-                  {selected.receivedDate && selected.receivedDate !== selected.date && (
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
-                      دریافت: {toPersianDigits(selected.receivedDate)}
-                    </p>
-                  )}
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground mb-0.5">دسته / پیوست</p>
-                  <p className="font-medium text-sm">{selected.category}</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    {faNum(selected.attachments)} پیوست
+                  <p className="text-xs text-muted-foreground mb-0.5">تاریخ</p>
+                  <p className="font-medium flex items-center gap-1.5">
+                    <Calendar className="size-3.5 text-muted-foreground" />
+                    {selected.date}
                   </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-0.5">دسته</p>
+                  <p className="font-medium">{selected.category}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-0.5">پیوست‌ها</p>
+                  <p className="font-medium">{faNum(selected.attachments)} فایل</p>
                 </div>
               </div>
 
@@ -373,7 +305,7 @@ export function CorrespondenceView() {
               </div>
 
               {/* Actions */}
-              <div className="flex items-center gap-2 p-4 border-t bg-muted/20">
+              <div className="flex items-center gap-2 p-4 border-t">
                 <Button size="sm" variant="outline">
                   <Eye className="size-4" />
                   مشاهده پیوست
@@ -381,6 +313,10 @@ export function CorrespondenceView() {
                 <Button size="sm" variant="outline">
                   <Forward className="size-4" />
                   ارجاع
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setChainModalOpen(true)}>
+                  <GitBranch className="size-4" />
+                  زنجیره مکاتبات
                 </Button>
                 <Button size="sm" className="mr-auto">
                   <Reply className="size-4" />
@@ -390,6 +326,20 @@ export function CorrespondenceView() {
             </CardContent>
           </Card>
         </div>
+      )}
+
+      {/* Chain modal */}
+      {selected && (
+        <CorrespondenceChainModal
+          open={chainModalOpen}
+          onOpenChange={setChainModalOpen}
+          correspondences={correspondences}
+          currentId={selected.id}
+          onSelect={(id) => {
+            const next = correspondences.find((c) => c.id === id);
+            if (next) setSelected(next);
+          }}
+        />
       )}
     </div>
   );
