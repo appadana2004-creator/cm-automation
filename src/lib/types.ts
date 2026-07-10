@@ -221,6 +221,12 @@ export interface Correspondence {
   body: string;
   category: string;
   responseTo?: string; // نامه والد
+  // Timeline enrichment
+  senderName?: string;      // نام شخص فرستنده
+  senderRole?: string;      // نقش فرستنده (مدیر پروژه، کارفرما، ناظر مشاور، ...)
+  receiverName?: string;    // نام شخص گیرنده
+  receiverRole?: string;    // نقش گیرنده
+  action?: string;          // نوع عملیات (ارسال، دریافت، پاسخ، تأیید)
 }
 
 export interface ActivityEvent {
