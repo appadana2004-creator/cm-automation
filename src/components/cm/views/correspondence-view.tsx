@@ -30,6 +30,7 @@ import {
 import { correspondences } from "@/lib/mock-data";
 import { faNum, faLabels } from "@/lib/fa-utils";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import type { Correspondence } from "@/lib/types";
 
 export function CorrespondenceView() {
@@ -39,6 +40,9 @@ export function CorrespondenceView() {
   const [selected, setSelected] = useState<Correspondence | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [chainModalOpen, setChainModalOpen] = useState(false);
+  const [attachmentModalOpen, setAttachmentModalOpen] = useState(false);
+  const [forwardModalOpen, setForwardModalOpen] = useState(false);
+  const [replyModalOpen, setReplyModalOpen] = useState(false);
 
   const letterFormFields: FormField[] = [
     { name: "subject", label: "موضوع نامه", type: "text", placeholder: "مثال: درخواست تأیید نقشه‌ها", required: true, colSpan: 2 },
@@ -305,12 +309,26 @@ export function CorrespondenceView() {
               </div>
 
               {/* Actions */}
-              <div className="flex items-center gap-2 p-4 border-t">
-                <Button size="sm" variant="outline">
+              <div className="flex items-center gap-2 p-4 border-t flex-wrap">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    if (selected.attachments === 0) {
+                      toast.info("این مکاتبه پیوست ندارد");
+                    } else {
+                      setAttachmentModalOpen(true);
+                    }
+                  }}
+                >
                   <Eye className="size-4" />
                   مشاهده پیوست
                 </Button>
-                <Button size="sm" variant="outline">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setForwardModalOpen(true)}
+                >
                   <Forward className="size-4" />
                   ارجاع
                 </Button>
@@ -318,7 +336,11 @@ export function CorrespondenceView() {
                   <GitBranch className="size-4" />
                   زنجیره مکاتبات
                 </Button>
-                <Button size="sm" className="mr-auto">
+                <Button
+                  size="sm"
+                  className="mr-auto"
+                  onClick={() => setReplyModalOpen(true)}
+                >
                   <Reply className="size-4" />
                   پاسخ
                 </Button>
@@ -326,6 +348,91 @@ export function CorrespondenceView() {
             </CardContent>
           </Card>
         </div>
+      )}
+
+      {/* Attachment modal */}
+      {selected && (
+        <EntityFormModal
+          open={attachmentModalOpen}
+          onOpenChange={setAttachmentModalOpen}
+          title="پیوست‌های مکاتبه"
+          description={`${selected.number} - ${selected.subject}`}
+          icon={<Eye className="size-5 text-primary" />}
+          fields={[
+            { name: "attachment", label: "انتخاب فایل پیوست", type: "text", placeholder: "فایل‌های پیوست این مکاتبه در اینجا نمایش داده می‌شوند", colSpan: 2 },
+          ]}
+          submitLabel="دانلود پیوست"
+          onSubmit={async () => {
+            toast.success("دانلود پیوست شروع شد");
+          }}
+        />
+      )}
+
+      {/* Forward modal */}
+      {selected && (
+        <EntityFormModal
+          open={forwardModalOpen}
+          onOpenChange={setForwardModalOpen}
+          title="ارجاع مکاتبه"
+          description={`${selected.number} - ${selected.subject}`}
+          icon={<Forward className="size-5 text-primary" />}
+          fields={[
+            {
+              name: "recipient",
+              label: "گیرنده ارجاع",
+              type: "select",
+              required: true,
+              options: [
+                { value: "u-002", label: "مهندس مریم احمدی - کارشناس دفتر فنی" },
+                { value: "u-003", label: "مهندس علی محمودی - کارشناس اجرا" },
+                { value: "u-004", label: "مهندس زهرا حسینی - کارشناس برق" },
+                { value: "u-005", label: "مهندس حسین رضایی - کارشناس مکانیک" },
+                { value: "u-006", label: "امیر صادقی - سرپرست کارگاه" },
+              ],
+            },
+            { name: "comment", label: "توضیحات ارجاع", type: "textarea", placeholder: "دلیل ارجاع و دستورالعمل...", colSpan: 2 },
+          ]}
+          submitLabel="ارجاع"
+          onSubmit={async (data) => {
+            toast.success("مکاتبه ارجاع داده شد", {
+              description: `به ${data.recipient}`,
+            });
+          }}
+        />
+      )}
+
+      {/* Reply modal */}
+      {selected && (
+        <EntityFormModal
+          open={replyModalOpen}
+          onOpenChange={setReplyModalOpen}
+          title="پاسخ به مکاتبه"
+          description={`${selected.number} - ${selected.subject}`}
+          icon={<Reply className="size-5 text-primary" />}
+          fields={[
+            { name: "subject", label: "موضوع پاسخ", type: "text", placeholder: `پاسخ: ${selected.subject}`, required: true, colSpan: 2 },
+            {
+              name: "direction",
+              label: "نوع نامه",
+              type: "select",
+              required: true,
+              defaultValue: "outbound",
+              options: [
+                { value: "outbound", label: "صادره (ارسالی)" },
+                { value: "inbound", label: "وارده (دریافتی)" },
+              ],
+            },
+            { name: "date", label: "تاریخ", type: "date", placeholder: "1403/10/01", required: true },
+            { name: "body", label: "متن پاسخ", type: "textarea", placeholder: "متن کامل پاسخ...", colSpan: 2 },
+          ]}
+          submitLabel="ارسال پاسخ"
+          size="lg"
+          onSubmit={async () => {
+            toast.success("پاسخ ثبت شد", {
+              description: "پاسخ به زنجیره مکاتبات اضافه شد",
+            });
+          }}
+        />
       )}
 
       {/* Chain modal */}

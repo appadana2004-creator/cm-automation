@@ -6,15 +6,14 @@ import { cn } from "@/lib/utils";
 import { Building2, LogOut, ChevronLeft } from "lucide-react";
 import { faNum } from "@/lib/fa-utils";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 export function Sidebar({ onItemClick }: { onItemClick?: () => void }) {
   const { view, navigate } = useNav();
 
   return (
-    <aside className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+    <aside className="flex h-full flex-col bg-sidebar text-sidebar-foreground overflow-hidden">
       {/* Brand */}
-      <div className="flex items-center gap-3 px-5 h-16 border-b border-sidebar-border">
+      <div className="flex items-center gap-3 px-5 h-16 border-b border-sidebar-border shrink-0">
         <div className="size-10 rounded-lg bg-gradient-to-br from-primary to-primary/70 flex items-center justify-center shadow-md">
           <Building2 className="size-5 text-primary-foreground" />
         </div>
@@ -24,9 +23,9 @@ export function Sidebar({ onItemClick }: { onItemClick?: () => void }) {
         </div>
       </div>
 
-      {/* Navigation */}
-      <ScrollArea className="flex-1 px-3 py-4">
-        <nav className="space-y-6">
+      {/* Navigation - scrollable */}
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
+        <div className="space-y-6">
           {navGroups.map((group) => (
             <div key={group.title}>
               <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/40">
@@ -75,11 +74,11 @@ export function Sidebar({ onItemClick }: { onItemClick?: () => void }) {
               </ul>
             </div>
           ))}
-        </nav>
-      </ScrollArea>
+        </div>
+      </nav>
 
       {/* Footer */}
-      <div className="border-t border-sidebar-border p-3">
+      <div className="border-t border-sidebar-border p-3 shrink-0">
         <Button
           variant="ghost"
           className="w-full justify-start gap-3 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
