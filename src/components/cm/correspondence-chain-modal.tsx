@@ -1,8 +1,7 @@
-// correspondence-chain-modal.tsx — Simple graphical timeline modal for correspondence chains
-// Shows a vertical timeline with just person name and date - mobile friendly
+// correspondence-chain-modal.tsx — Graphical horizontal timeline for correspondence chains
+// Design based on reference image: alternating top/bottom cards, central timeline axis
 "use client";
 import { useMemo } from "react";
-import { UserAvatar } from "./user-avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,8 +13,10 @@ import {
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  X,
-  MapPin,
+  Calendar,
+  User as UserIcon,
+  Building2,
+  ChevronLeft,
 } from "lucide-react";
 import { getCorrespondenceChain } from "@/lib/correspondence-chain";
 import { toPersianDigits } from "@/lib/jalali-utils";
@@ -29,6 +30,30 @@ interface CorrespondenceChainModalProps {
   currentId: string;
   onSelect: (id: string) => void;
 }
+
+// Color schemes for inbound (green) and outbound (blue)
+const COLOR_SCHEMES = {
+  inbound: {
+    bg: "bg-emerald-50",
+    border: "border-emerald-200",
+    dot: "bg-emerald-500",
+    badge: "bg-emerald-500",
+    icon: "text-emerald-600",
+    label: "text-emerald-700",
+    connector: "border-emerald-400",
+    label_text: "وارده",
+  },
+  outbound: {
+    bg: "bg-sky-50",
+    border: "border-sky-200",
+    dot: "bg-sky-500",
+    badge: "bg-sky-500",
+    icon: "text-sky-600",
+    label: "text-sky-700",
+    connector: "border-sky-400",
+    label_text: "صادره",
+  },
+};
 
 export function CorrespondenceChainModal({
   open,
@@ -49,7 +74,7 @@ export function CorrespondenceChainModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md max-h-[85vh] overflow-hidden flex flex-col" dir="rtl">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden flex flex-col" dir="rtl">
         <DialogHeader>
           <DialogTitle className="text-right flex items-center justify-between">
             <span>زنجیره مکاتبات</span>
@@ -58,98 +83,234 @@ export function CorrespondenceChainModal({
             </span>
           </DialogTitle>
           <DialogDescription className="text-right">
-            برای مشاهده هر مکاتبه، روی آن کلیک کنید
+            برای مشاهده هر مکاتبه، روی کارت آن کلیک کنید
           </DialogDescription>
         </DialogHeader>
 
-        {/* Vertical timeline - mobile friendly */}
-        <div className="flex-1 overflow-y-auto px-2 py-2">
+        {/* Horizontal timeline */}
+        <div className="flex-1 overflow-x-auto overflow-y-auto p-4">
           {chain.length <= 1 ? (
-            <div className="py-8 text-center text-muted-foreground">
+            <div className="py-12 text-center text-muted-foreground">
               <p className="text-sm">این مکاتبه بخشی از زنجیره‌ای نیست.</p>
             </div>
           ) : (
-            <ol className="relative">
-              {/* Vertical line */}
-              <div className="absolute right-[19px] top-4 bottom-4 w-0.5 bg-border" />
+            <div className="relative inline-block min-w-full">
+              {/* Timeline grid: 3 rows - top cards, center axis, bottom cards */}
+              <div className="grid grid-rows-[auto_40px_auto] gap-0">
+                {/* Top row cards */}
+                <div className="flex">
+                  {chain.map((letter, idx) => {
+                    const isInbound = letter.direction === "inbound";
+                    const colors = isInbound ? COLOR_SCHEMES.inbound : COLOR_SCHEMES.outbound;
+                    const isTop = idx % 2 === 0; // Even indices on top
+                    const isCurrent = letter.id === currentId;
+                    const personName = isInbound
+                      ? letter.senderName || letter.from
+                      : letter.receiverName || letter.to;
+                    const personRole = isInbound ? letter.senderRole : letter.receiverRole;
 
-              {chain.map((letter, idx) => {
-                const isCurrent = letter.id === currentId;
-                const isInbound = letter.direction === "inbound";
-                const personName = isInbound
-                  ? letter.senderName || letter.from
-                  : letter.receiverName || letter.to;
-                const otherParty = isInbound ? letter.from : letter.to;
+                    if (!isTop) {
+                      // Empty spacer for bottom-row items
+                      return <div key={letter.id} className="w-[200px] shrink-0" />;
+                    }
 
-                return (
-                  <li key={letter.id} className="relative pb-4 last:pb-0">
-                    <button
-                      onClick={() => handleSelect(letter.id)}
-                      className={cn(
-                        "w-full text-right flex items-start gap-3 p-2 rounded-lg transition-colors",
-                        isCurrent
-                          ? "bg-primary/5 ring-1 ring-primary/20"
-                          : "hover:bg-accent/40"
-                      )}
-                    >
-                      {/* Timeline dot */}
-                      <div className="relative shrink-0 mt-1">
-                        <div className={cn(
-                          "size-10 rounded-full flex items-center justify-center border-2",
-                          isCurrent
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : isInbound
-                            ? "border-success/40 bg-success/10 text-success"
-                            : "border-info/40 bg-info/10 text-info"
-                        )}>
-                          {isInbound ? (
-                            <ArrowDownLeft className="size-4" />
-                          ) : (
-                            <ArrowUpRight className="size-4" />
+                    return (
+                      <div key={letter.id} className="w-[200px] shrink-0 flex flex-col items-center">
+                        {/* Card */}
+                        <button
+                          onClick={() => handleSelect(letter.id)}
+                          className={cn(
+                            "w-[190px] rounded-lg border p-3 text-right transition-all hover:shadow-md",
+                            colors.bg,
+                            colors.border,
+                            isCurrent && "ring-2 ring-primary ring-offset-2"
                           )}
-                        </div>
-                        {isCurrent && (
-                          <div className="absolute -top-1 -right-1 size-3 rounded-full bg-primary ring-2 ring-background" />
-                        )}
-                      </div>
+                        >
+                          {/* Number badge + direction label */}
+                          <div className="flex items-center justify-between mb-2">
+                            <span className={cn(
+                              "size-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white",
+                              colors.badge
+                            )}>
+                              {toPersianDigits(idx + 1)}
+                            </span>
+                            <span className={cn(
+                              "text-[10px] font-medium flex items-center gap-1",
+                              colors.label
+                            )}>
+                              {isInbound ? <ArrowDownLeft className="size-3" /> : <ArrowUpRight className="size-3" />}
+                              {colors.label_text}
+                            </span>
+                          </div>
 
-                      {/* Content - just name and date */}
-                      <div className="flex-1 min-w-0 pt-1">
-                        <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <p className={cn(
-                            "text-sm font-semibold truncate",
-                            isCurrent ? "text-primary" : "text-foreground"
-                          )}>
-                            {personName}
+                          {/* Person + role */}
+                          <div className="flex items-center gap-1.5 mb-1.5">
+                            <UserIcon className={cn("size-3.5 shrink-0", colors.icon)} />
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-foreground truncate">
+                                {personName}
+                              </p>
+                              {personRole && (
+                                <p className={cn("text-[10px] truncate", colors.label)}>
+                                  {personRole}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Subject */}
+                          <p className="text-[11px] text-foreground/80 leading-snug line-clamp-2 mb-2 min-h-[28px]">
+                            {letter.subject}
                           </p>
-                          <span className="text-[11px] text-muted-foreground font-mono shrink-0">
-                            {toPersianDigits(letter.date)}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-muted-foreground truncate">
-                          {otherParty}
-                        </p>
-                        {isCurrent && (
-                          <span className="inline-block mt-1 text-[9px] px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground font-bold">
-                            مکاتبه فعلی
-                          </span>
-                        )}
+
+                          {/* Date */}
+                          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <Calendar className={cn("size-3", colors.icon)} />
+                            <span>{toPersianDigits(letter.date)}</span>
+                          </div>
+
+                          {isCurrent && (
+                            <div className="mt-2 text-[9px] font-bold text-center py-0.5 rounded bg-primary text-primary-foreground">
+                              مکاتبه فعلی
+                            </div>
+                          )}
+                        </button>
+
+                        {/* Dashed connector down to timeline */}
+                        <div className={cn("w-px h-6 border-l-2 border-dashed my-1", colors.connector)} />
                       </div>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
+                    );
+                  })}
+                </div>
+
+                {/* Center timeline axis with dots */}
+                <div className="relative flex items-center">
+                  {/* Horizontal line */}
+                  <div className="absolute inset-x-0 top-1/2 h-0.5 bg-foreground/30" />
+                  {/* Arrow at end (left side in RTL) */}
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 -ml-1">
+                    <ChevronLeft className="size-4 text-foreground/40" />
+                  </div>
+
+                  {chain.map((letter, idx) => {
+                    const isInbound = letter.direction === "inbound";
+                    const colors = isInbound ? COLOR_SCHEMES.inbound : COLOR_SCHEMES.outbound;
+                    const isCurrent = letter.id === currentId;
+
+                    return (
+                      <div key={letter.id} className="w-[200px] shrink-0 flex justify-center">
+                        <div className={cn(
+                          "size-4 rounded-full border-2 border-background z-10",
+                          colors.dot,
+                          isCurrent && "ring-2 ring-primary ring-offset-1 size-5"
+                        )} />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Bottom row cards */}
+                <div className="flex">
+                  {chain.map((letter, idx) => {
+                    const isInbound = letter.direction === "inbound";
+                    const colors = isInbound ? COLOR_SCHEMES.inbound : COLOR_SCHEMES.outbound;
+                    const isTop = idx % 2 === 0;
+                    const isCurrent = letter.id === currentId;
+                    const personName = isInbound
+                      ? letter.senderName || letter.from
+                      : letter.receiverName || letter.to;
+                    const personRole = isInbound ? letter.senderRole : letter.receiverRole;
+
+                    if (isTop) {
+                      // Empty spacer for top-row items
+                      return <div key={letter.id} className="w-[200px] shrink-0" />;
+                    }
+
+                    return (
+                      <div key={letter.id} className="w-[200px] shrink-0 flex flex-col items-center">
+                        {/* Dashed connector up to timeline */}
+                        <div className={cn("w-px h-6 border-l-2 border-dashed my-1", colors.connector)} />
+
+                        {/* Card */}
+                        <button
+                          onClick={() => handleSelect(letter.id)}
+                          className={cn(
+                            "w-[190px] rounded-lg border p-3 text-right transition-all hover:shadow-md",
+                            colors.bg,
+                            colors.border,
+                            isCurrent && "ring-2 ring-primary ring-offset-2"
+                          )}
+                        >
+                          {/* Number badge + direction label */}
+                          <div className="flex items-center justify-between mb-2">
+                            <span className={cn(
+                              "size-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white",
+                              colors.badge
+                            )}>
+                              {toPersianDigits(idx + 1)}
+                            </span>
+                            <span className={cn(
+                              "text-[10px] font-medium flex items-center gap-1",
+                              colors.label
+                            )}>
+                              {isInbound ? <ArrowDownLeft className="size-3" /> : <ArrowUpRight className="size-3" />}
+                              {colors.label_text}
+                            </span>
+                          </div>
+
+                          {/* Person + role */}
+                          <div className="flex items-center gap-1.5 mb-1.5">
+                            <UserIcon className={cn("size-3.5 shrink-0", colors.icon)} />
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-foreground truncate">
+                                {personName}
+                              </p>
+                              {personRole && (
+                                <p className={cn("text-[10px] truncate", colors.label)}>
+                                  {personRole}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Subject */}
+                          <p className="text-[11px] text-foreground/80 leading-snug line-clamp-2 mb-2 min-h-[28px]">
+                            {letter.subject}
+                          </p>
+
+                          {/* Date */}
+                          <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                            <Calendar className={cn("size-3", colors.icon)} />
+                            <span>{toPersianDigits(letter.date)}</span>
+                          </div>
+
+                          {isCurrent && (
+                            <div className="mt-2 text-[9px] font-bold text-center py-0.5 rounded bg-primary text-primary-foreground">
+                              مکاتبه فعلی
+                            </div>
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           )}
         </div>
 
         {/* Footer */}
         <div className="border-t p-3 flex items-center justify-between text-[11px] text-muted-foreground">
-          <span>
-            {toPersianDigits(chain.filter((c) => c.direction === "outbound").length)} صادره
-            {" • "}
-            {toPersianDigits(chain.filter((c) => c.direction === "inbound").length)} وارده
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="flex items-center gap-1">
+              <span className="size-2.5 rounded-full bg-sky-500" />
+              صادره: {toPersianDigits(chain.filter((c) => c.direction === "outbound").length)}
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="size-2.5 rounded-full bg-emerald-500" />
+              وارده: {toPersianDigits(chain.filter((c) => c.direction === "inbound").length)}
+            </span>
+          </div>
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
             بستن
           </Button>
