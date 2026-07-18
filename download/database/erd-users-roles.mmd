@@ -1,0 +1,139 @@
+erDiagram
+    organizations ||--o{ departments : "has"
+    organizations ||--o{ users : "has"
+    organizations ||--o{ roles : "defines"
+    organizations ||--o{ invitations : "sends"
+    departments ||--o{ departments : "parent of"
+    departments ||--o{ users : "has"
+    users ||--o{ user_roles : "has"
+    roles ||--o{ user_roles : "assigned to"
+    roles ||--o{ role_permissions : "has"
+    permissions ||--o{ role_permissions : "granted in"
+    users ||--o{ user_sessions : "has"
+    users ||--o{ user_activity_log : "tracked in"
+    users ||--o{ user_preferences : "has"
+    users ||--o{ api_tokens : "creates"
+    users ||--o{ invitations : "invited by"
+    roles ||--o{ invitations : "invited as"
+
+    organizations {
+        UUID id PK
+        VARCHAR name
+        organization_type type
+        VARCHAR national_id
+    }
+
+    departments {
+        UUID id PK
+        UUID organization_id FK
+        VARCHAR name
+        UUID parent_id FK
+        UUID manager_id FK
+        BOOLEAN is_active
+    }
+
+    users {
+        UUID id PK
+        VARCHAR name
+        VARCHAR email UK
+        VARCHAR phone
+        UUID organization_id FK
+        UUID department_id FK
+        VARCHAR employee_code
+        VARCHAR title
+        user_status status
+        BOOLEAN two_factor_enabled
+        TIMESTAMPTZ last_login_at
+        INET last_login_ip
+        INTEGER failed_login_count
+        TIMESTAMPTZ locked_until
+        VARCHAR keycloak_id UK
+    }
+
+    roles {
+        UUID id PK
+        VARCHAR name
+        VARCHAR code UK
+        role_type role_type
+        permission_scope default_scope
+        BOOLEAN is_system
+        UUID organization_id FK
+        BOOLEAN is_active
+    }
+
+    permissions {
+        UUID id PK
+        VARCHAR module
+        VARCHAR resource
+        permission_action action
+        VARCHAR description
+    }
+
+    role_permissions {
+        UUID role_id PK
+        UUID permission_id PK
+        permission_scope scope
+        JSONB conditions
+    }
+
+    user_roles {
+        UUID id PK
+        UUID user_id FK
+        UUID role_id FK
+        permission_scope scope
+        UUID scope_project_id FK
+        UUID scope_department_id FK
+        TIMESTAMPTZ expires_at
+        BOOLEAN is_active
+    }
+
+    user_sessions {
+        UUID id PK
+        UUID user_id FK
+        session_type session_type
+        VARCHAR refresh_token_hash
+        INET ip_address
+        TIMESTAMPTZ expires_at
+        BOOLEAN is_active
+    }
+
+    user_activity_log {
+        UUID id PK
+        UUID user_id FK
+        user_activity_type activity_type
+        UUID actor_id FK
+        VARCHAR actor_name
+        TEXT description
+        INET ip_address
+        JSONB metadata
+    }
+
+    user_preferences {
+        UUID user_id PK
+        VARCHAR theme
+        VARCHAR language
+        BOOLEAN notif_email
+        BOOLEAN notif_push
+        JSONB dashboard_layout
+    }
+
+    invitations {
+        UUID id PK
+        VARCHAR email
+        UUID organization_id FK
+        UUID role_id FK
+        VARCHAR token UK
+        invitation_status status
+        TIMESTAMPTZ expires_at
+        UUID invited_by FK
+    }
+
+    api_tokens {
+        UUID id PK
+        UUID user_id FK
+        VARCHAR name
+        VARCHAR token_hash UK
+        JSONB scopes
+        TIMESTAMPTZ expires_at
+        BOOLEAN is_active
+    }
