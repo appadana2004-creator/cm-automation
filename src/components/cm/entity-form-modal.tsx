@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Select,
   SelectContent,
@@ -22,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { JalaliDatePicker } from "./jalali-date-picker";
 import { Check, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -102,8 +102,8 @@ export function EntityFormModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={`${sizeClass} max-h-[90vh] flex flex-col`} dir="rtl">
-        <DialogHeader>
+      <DialogContent className={`${sizeClass} max-h-[90vh] flex flex-col overflow-hidden`} dir="rtl">
+        <DialogHeader className="shrink-0">
           <DialogTitle className="flex items-center gap-2 text-right">
             {icon}
             {title}
@@ -111,8 +111,9 @@ export function EntityFormModal({
           {description && <DialogDescription className="text-right">{description}</DialogDescription>}
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
-          <ScrollArea className="flex-1 max-h-[60vh] pr-1">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden min-h-0">
+          {/* Scrollable form body - native overflow instead of ScrollArea for mobile compatibility */}
+          <div className="flex-1 overflow-y-auto overflow-x-hidden pr-1 pb-2 min-h-0">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-1">
               {fields.map((field) => {
                 const colSpan = field.colSpan === 2 ? "sm:col-span-2" : "";
@@ -134,19 +135,21 @@ export function EntityFormModal({
                 );
               })}
             </div>
-          </ScrollArea>
+          </div>
 
-          <DialogFooter className="border-t pt-4 mt-2">
+          {/* Fixed footer - always visible, not covered by content */}
+          <DialogFooter className="border-t pt-4 mt-2 shrink-0 bg-background">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={submitting}
+              className="shrink-0"
             >
               <X className="size-4" />
               انصراف
             </Button>
-            <Button type="submit" disabled={submitting}>
+            <Button type="submit" disabled={submitting} className="shrink-0">
               {submitting ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
               {submitting ? "در حال ذخیره..." : submitLabel}
             </Button>
@@ -173,7 +176,7 @@ function FieldInput({
           value={value as string}
           onChange={(e) => onChange(e.target.value)}
           placeholder={field.placeholder}
-          className="min-h-20"
+          className="min-h-20 resize-y"
         />
       );
     case "number":
@@ -204,13 +207,10 @@ function FieldInput({
       );
     case "date":
       return (
-        <Input
-          type="text"
+        <JalaliDatePicker
           value={value as string}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={field.placeholder ?? "1403/01/01"}
-          dir="ltr"
-          className="text-right font-mono"
+          onChange={(v) => onChange(v)}
+          placeholder={field.placeholder ?? "انتخاب از تقویم..."}
         />
       );
     default:
