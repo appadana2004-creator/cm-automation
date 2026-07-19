@@ -107,8 +107,7 @@ export const faLabels = {
   under_review: "در حال بررسی",
   in_order: "در حال سفارش",
   partial_received: "دریافت جزئی",
-  received: "دریافت کامل",
-  cancelled: "لغو شده",
+  // received and cancelled already defined above (correspondence/project)
   // Item categories
   material: "مصالح",
   equipment: "تجهیزات",
@@ -174,6 +173,5 @@ export const statusColors: Record<string, string> = {
   under_review: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
   in_order: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
   partial_received: "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300",
-  received: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-  cancelled: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  // received and cancelled already defined above
 };

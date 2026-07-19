@@ -122,7 +122,7 @@ function getValidator(type: ValidatorType) {
     case "phone": return validatePhone;
     case "iban": return validateIban;
     case "postalCode": return validatePostalCode;
-    case "number": return (v: string) => ({ valid: true });
+    case "number": return (v: string) => ({ valid: true, error: undefined });
   }
 }
 

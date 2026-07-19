@@ -155,7 +155,7 @@ function buildDocxSections(contract: Contract): ISectionOptions[] {
   contract.attachments.forEach((att, idx) => {
     attRows.push(new TableRow({
       children: [
-        cell(String(idx + 1).toLocaleString("fa-IR")),
+        cell((idx + 1).toLocaleString("fa-IR")),
         cell(att.title),
         cell(att.required ? "بله" : "خیر"),
       ],
@@ -467,7 +467,7 @@ export function buildContractHtml(contract: Contract): string {
         <tbody>
           ${articleRows(
             contract.financial.milestones.map((m, i) => [
-              String(i + 1).toLocaleString("fa-IR"),
+              (i + 1).toLocaleString("fa-IR"),
               m.title,
               `${m.percent.toLocaleString("fa-IR")}٪`,
               m.condition,
@@ -601,7 +601,7 @@ export function buildContractHtml(contract: Contract): string {
     <tbody>
       ${articleRows(
         contract.attachments.map((a, i) => [
-          String(i + 1).toLocaleString("fa-IR"),
+          (i + 1).toLocaleString("fa-IR"),
           a.title,
           a.required ? "بله" : "خیر",
         ])
