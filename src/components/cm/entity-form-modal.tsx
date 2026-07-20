@@ -22,13 +22,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { JalaliDatePicker } from "./jalali-date-picker";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, Loader2, X, UserPlus } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 
 export interface FormField {
   name: string;
   label: string;
-  type: "text" | "textarea" | "number" | "select" | "date" | "user";
+  type: "text" | "textarea" | "number" | "select" | "date" | "user" | "multiselect";
   placeholder?: string;
   required?: boolean;
   options?: { value: string; label: string }[];
@@ -213,6 +215,39 @@ function FieldInput({
           placeholder={field.placeholder ?? "انتخاب از تقویم..."}
         />
       );
+    case "multiselect": {
+      // value is comma-separated string of selected values
+      const selected = (value as string)
+        ? String(value).split(",").filter(Boolean)
+        : [];
+      const toggle = (v: string) => {
+        const next = selected.includes(v)
+          ? selected.filter((s) => s !== v)
+          : [...selected, v];
+        onChange(next.join(","));
+      };
+      return (
+        <div className="border rounded-md p-3 max-h-48 overflow-y-auto">
+          {field.options?.map((opt) => (
+            <label
+              key={opt.value}
+              className="flex items-center gap-2 py-1.5 cursor-pointer hover:bg-accent/30 rounded px-2 transition-colors"
+            >
+              <Checkbox
+                checked={selected.includes(opt.value)}
+                onCheckedChange={() => toggle(opt.value)}
+              />
+              <span className="text-sm">{opt.label}</span>
+            </label>
+          ))}
+          {selected.length > 0 && (
+            <div className="mt-2 pt-2 border-t text-xs text-muted-foreground">
+              {selected.length} نفر انتخاب شده
+            </div>
+          )}
+        </div>
+      );
+    }
     default:
       return (
         <Input
